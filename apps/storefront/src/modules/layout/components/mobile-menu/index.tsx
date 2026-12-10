@@ -12,6 +12,7 @@ import CountrySelect from "@modules/layout/components/country-select"
 import LanguageSelect from "@modules/layout/components/language-select"
 import type { ShopMenuData } from "@lib/data/navigation"
 import { HELP_NAV, isActivePath, LEGAL_NAV, PRIMARY_NAV } from "@modules/layout/nav-items"
+import { useWishlist } from "@modules/wishlist/context"
 import { useParams, usePathname } from "next/navigation"
 import { useState } from "react"
 
@@ -29,6 +30,7 @@ export default function MobileMenu({ shopMenu, regions, locales, currentLocale }
   const { countryCode } = useParams<{ countryCode: string }>()
   const countryToggle = useToggleState()
   const languageToggle = useToggleState()
+  const wishlist = useWishlist()
 
   const showCountry = (regions?.length ?? 0) > 1
   const showLanguage = (locales?.length ?? 0) > 0
@@ -132,6 +134,19 @@ export default function MobileMenu({ shopMenu, regions, locales, currentLocale }
                 <LocalizedClientLink href="/account" onClick={close} className="hover:text-lush-ink" data-testid="account-link">
                   Account
                 </LocalizedClientLink>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    close()
+                    wishlist.open()
+                  }}
+                  className="hover:text-lush-ink"
+                  data-testid="mobile-wishlist-button"
+                >
+                  Wishlist ({wishlist.items.length})
+                </button>
               </li>
               <li>
                 <LocalizedClientLink href="/cart" onClick={close} className="hover:text-lush-ink" data-testid="cart-link">

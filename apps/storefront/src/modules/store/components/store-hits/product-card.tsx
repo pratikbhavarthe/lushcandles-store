@@ -7,9 +7,12 @@ import { useEffect, useState, useTransition } from "react"
 import { addToCart } from "@lib/data/cart"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import PlaceholderImage from "@modules/common/icons/placeholder-image"
+import WishlistToggle from "@modules/wishlist/components/wishlist-toggle"
 import { getHitPrice, type HitPricing } from "./price"
 
 export type ProductHitFields = {
+  /** Medusa product id; the same key the product page saves under. */
+  id?: string | null
   title: string | null
   subtitle?: string | null
   handle: string | null
@@ -65,7 +68,10 @@ const ProductCard = ({ hit, currencyCode, priority }: ProductCardProps) => {
     <span className="flex items-baseline gap-x-2 tabular-nums">
       <span>{price.label}</span>
       {price.original && (
-        <span className="hidden text-xs line-through opacity-70 small:inline" data-testid="original-price">
+        <span
+          className="hidden text-xs line-through opacity-70 small:inline"
+          data-testid="original-price"
+        >
           <span className="sr-only">was </span>
           {price.original}
         </span>
@@ -74,34 +80,63 @@ const ProductCard = ({ hit, currencyCode, priority }: ProductCardProps) => {
   )
 
   const barText =
-    status === "added" ? "Added to bag" : status === "error" ? "Couldn't add" : pending ? "Adding…" : "Add to bag"
+    status === "added"
+      ? "Added to bag"
+      : status === "error"
+      ? "Couldn't add"
+      : pending
+      ? "Adding…"
+      : "Add to bag"
 
   return (
-    <article className="group/card flex h-full flex-col" data-testid="product-wrapper">
-      <LocalizedClientLink href={href} className="block focus-visible:outline-none" tabIndex={-1} aria-hidden>
-        <div className="relative aspect-[3/4] w-full overflow-hidden bg-lush-cotton/35">
-          {hit.thumbnail ? (
-            <Image
-              src={hit.thumbnail}
-              alt=""
-              fill
-              priority={priority}
-              sizes="(max-width: 1024px) 50vw, 25vw"
-              className="object-cover transition-transform duration-700 ease-out group-hover/card:scale-[1.03] motion-reduce:transition-none"
-              draggable={false}
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-lush-umber">
-              <PlaceholderImage size={24} />
-            </div>
-          )}
-          {price?.savings && (
-            <span className="absolute left-0 top-0 bg-lush-clay px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] text-white">
-              Save {price.savings}
-            </span>
-          )}
-        </div>
-      </LocalizedClientLink>
+    <article
+      className="group/card flex h-full flex-col"
+      data-testid="product-wrapper"
+    >
+      <div className="relative">
+        <LocalizedClientLink
+          href={href}
+          className="block focus-visible:outline-none"
+          tabIndex={-1}
+          aria-hidden
+        >
+          <div className="relative aspect-[3/4] w-full overflow-hidden bg-lush-cotton/35">
+            {hit.thumbnail ? (
+              <Image
+                src={hit.thumbnail}
+                alt=""
+                fill
+                priority={priority}
+                sizes="(max-width: 1024px) 50vw, 25vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover/card:scale-[1.03] motion-reduce:transition-none"
+                draggable={false}
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-lush-umber">
+                <PlaceholderImage size={24} />
+              </div>
+            )}
+            {price?.savings && (
+              <span className="absolute left-0 top-0 bg-lush-clay px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] text-white">
+                Save {price.savings}
+              </span>
+            )}
+          </div>
+        </LocalizedClientLink>
+        {hit.handle && hit.title && (
+          <WishlistToggle
+            className="absolute right-2.5 top-2.5"
+            item={{
+              id: hit.id ?? String(hit.objectID ?? hit.handle),
+              handle: hit.handle,
+              title: hit.title,
+              thumbnail: hit.thumbnail,
+              subtitle: hit.subtitle ?? null,
+              variantId: hit.variant_id ?? null,
+            }}
+          />
+        )}
+      </div>
 
       <div className="mt-3 flex flex-1 flex-col">
         <h3 className="text-sm text-lush-ink" data-testid="product-title">
@@ -112,7 +147,9 @@ const ProductCard = ({ hit, currencyCode, priority }: ProductCardProps) => {
             {hit.title}
           </LocalizedClientLink>
         </h3>
-        {hit.subtitle && <p className="mt-0.5 text-sm text-lush-umber">{hit.subtitle}</p>}
+        {hit.subtitle && (
+          <p className="mt-0.5 text-sm text-lush-umber">{hit.subtitle}</p>
+        )}
 
         <div className="mt-auto pt-3" data-testid="product-price">
           {hit.variant_id ? (
@@ -120,7 +157,9 @@ const ProductCard = ({ hit, currencyCode, priority }: ProductCardProps) => {
               type="button"
               onClick={add}
               disabled={pending}
-              aria-label={`Add ${hit.title ?? "product"} to bag${price ? `, ${price.label}` : ""}`}
+              aria-label={`Add ${hit.title ?? "product"} to bag${
+                price ? `, ${price.label}` : ""
+              }`}
               className={`${BAR} bg-lush-ink text-white hover:bg-lush-clay disabled:cursor-wait disabled:opacity-80`}
               data-testid="add-to-bag"
             >
@@ -141,7 +180,11 @@ const ProductCard = ({ hit, currencyCode, priority }: ProductCardProps) => {
             </LocalizedClientLink>
           )}
           <span className="sr-only" aria-live="polite">
-            {status === "added" ? `${hit.title ?? "Product"} added to bag` : status === "error" ? "Couldn't add to bag" : ""}
+            {status === "added"
+              ? `${hit.title ?? "Product"} added to bag`
+              : status === "error"
+              ? "Couldn't add to bag"
+              : ""}
           </span>
         </div>
       </div>
