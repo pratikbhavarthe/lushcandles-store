@@ -5,6 +5,7 @@ import type { Locale } from "@lib/data/locales"
 import { STORE_NAME } from "@lib/util/site-constants"
 import { HttpTypes } from "@medusajs/types"
 import BrandLogo from "@modules/layout/components/brand-logo"
+import WishlistButton from "@modules/wishlist/components/wishlist-button"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { clx } from "@modules/common/components/ui"
 import MobileMenu from "@modules/layout/components/mobile-menu"
@@ -185,6 +186,7 @@ export default function NavBar({ shopMenu, regions, locales, currentLocale, cart
             <div className="hidden medium:block">
               <Search className={NAV_TEXT_LINK}>Search</Search>
             </div>
+            <WishlistButton className={clx(NAV_TEXT_LINK, "hidden xsmall:flex")} />
             {cart}
             <LocalizedClientLink
               href="/store"

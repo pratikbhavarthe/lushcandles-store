@@ -8,6 +8,7 @@ import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
+import WishlistToggle from "@modules/wishlist/components/wishlist-toggle"
 import { isEqual } from "lodash"
 import { useParams, usePathname } from "next/navigation"
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
@@ -210,6 +211,18 @@ export default function ProductActions({
               ? "Out of stock"
               : "Add to cart"}
           </Button>
+          <WishlistToggle
+            variant="button"
+            className="mt-2"
+            item={{
+              id: product.id!,
+              handle: product.handle!,
+              title: product.title!,
+              thumbnail: product.thumbnail ?? null,
+              subtitle: product.subtitle ?? null,
+              variantId: product.variants?.length === 1 ? product.variants[0].id : null,
+            }}
+          />
         </form>
         <MobileActions
           product={product}
